@@ -64,6 +64,14 @@ else
 fi
 
 # -----------------------------------------------------------------------------
+# Clean System Target Directory (Prevents stale library conflicts)
+# -----------------------------------------------------------------------------
+if [ -d "/opt/darktable" ]; then
+	echo "Purging old installation target directory..."
+	sudo rm -rf /opt/darktable
+fi
+
+# -----------------------------------------------------------------------------
 # Clean Build Directory
 # -----------------------------------------------------------------------------
 if [ -d "${DARKTABLE_DIR}/build" ]; then
