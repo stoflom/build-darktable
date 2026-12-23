@@ -19,7 +19,7 @@ The `build_darktable.sh` script is a wrapper around the official darktable `buil
 
 Before running the script, ensure you have the following:
 
-*   **Darktable Source**: The `darktable/` directory must exist in the same folder as the script.
+*   **Darktable Source**: The `darktable/` directory is cloned automatically by the script (see [Cloning and upgrading](#cloning-and-upgrading-to-a-new-release)).
 *   **Dependencies**: The system must have all the necessary dependencies for building darktable (as required by the darktable `build.sh` script).
 *   **Permissions**: Since the script uses the `--sudo` flag during installation, you must have sudo privileges on the system.
 
@@ -39,6 +39,21 @@ By default the script runs `git pull --recurse-submodules` and `git submodule up
 ```
 
 Note that with `--no-update` the script trusts whatever is in the `darktable/` directory, so make sure the source tree and its submodules are in a complete, consistent state (for example, after a previous run without the flag).
+
+## Cloning and upgrading to a new release
+
+The script clones the darktable source itself, so there is no separate clone step (the former `clone.sh` is no longer needed):
+
+```bash
+./build_darktable.sh              # clone the latest master if darktable/ is missing, else update the current checkout
+./build_darktable.sh 5.8.0        # clone (or switch to) the release-5.8.0 tag
+./build_darktable.sh release-5.8.0
+./build_darktable.sh master       # switch back to the latest development branch
+```
+
+A bare version number is expanded to the corresponding release tag (`5.8.0` → `release-5.8.0`); `--version 5.8.0` is equivalent. If the requested version differs from what is checked out, `darktable/` is re-cloned fresh (shallow, `--depth 1`, with submodules) at that version. The working tree must be clean first — commit, stash, or delete local changes (or simply delete the `darktable/` directory).
+
+**Upgrading after a new release** (for example 5.7.x → 5.8.0): just run `./build_darktable.sh 5.8.0`. Note that a checkout of a release tag is a detached HEAD, so a plain `./build_darktable.sh` cannot move it forward — it will detect this, skip the pull, and build the tag as-is with a hint. Pass the new version explicitly, or delete `darktable/` to go back to tracking `master`.
 
 ### Build Configuration
 
